@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foil — Eraser (Silver Foil Wrapped)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Vibrant Indigo-to-Violet Foil Gradient */
+    .foil-hero-bg {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 45%, #7c3aed 100%);
+    }
+    .foil-logo-grad {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    }
+    .silver-shimmer {
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 35%, #ffffff 55%, #cbd5e1 85%, #94a3b8 100%);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #818cf8; border-radius: 9999px; }
+
+    /* Slide-over cart transitions */
+    .drawer-enter { transform: translateX(0); }
+    .drawer-exit { transform: translateX(100%); }
+    @media (max-width: 640px) {
+      .cart-panel {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        max-height: 88vh;
+        border-radius: 1.5rem 1.5rem 0 0;
+      }
+      .drawer-exit { transform: translateY(100%); }
+      .drawer-enter { transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
+
+  <!-- =================================================================
+       TOP-LEVEL CONFIGURATION (Customize everything here in seconds)
+       ================================================================= -->
+  <script>
+    const CONFIG = {
+      brandName: "Foil",
+      productName: "Eraser (Silver Foil Wrapped)",
+      contactNumber: "9661599573",      // Contact, WhatsApp & UPI Payment Number
+      countryCode: "91",                // India country code for WhatsApp
+      paymentLabel: "PhonePe / Google Pay / Paytm / UPI",
+      sellerPin: "1234",                // Default Seller Panel PIN
+      storageKey: "foil_orders_v1",
+      cartStorageKey: "foil_cart_v1",
+      variants: [
+        {
+          id: "standard",
+          name: "Standard Pack",
+          badge: "Silver Sealed",
+          badgeClass: "bg-indigo-600 text-white",
+          cardBg: "bg-gradient-to-br from-indigo-50/70 via-white to-slate-50 border-indigo-200/80",
+          btnClass: "bg-indigo-600 hover:bg-indigo-700",
+          price: 200,
+          description: "Neatly folded & sealed in protective silver foil paper. Ideal for clean, everyday use.",
+          highlights: ["Silver foil wrapped", "Smudge-free finish", "Sealed for freshness"],
+          imageUrl: ""
+        },
+        {
+          id: "premium",
+          name: "Premium Pack",
+          badge: "Most Popular",
+          badgeClass: "bg-amber-500 text-slate-950",
+          cardBg: "bg-gradient-to-br from-amber-50/80 via-white to-violet-50/70 border-amber-300 ring-2 ring-amber-400/30",
+          btnClass: "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700",
+          price: 230,
+          description: "Double-creased silver foil presentation with extra cushioning and crisp edges.",
+          highlights: ["Double silver foil fold", "Gift-ready presentation", "Top seller variant"],
+          imageUrl: ""
+        },
+        {
+          id: "deluxe",
+          name: "Deluxe Pack",
+          badge: "Best Value",
+          badgeClass: "bg-emerald-500 text-white",
+          cardBg: "bg-gradient-to-br from-emerald-50/70 via-white to-indigo-50/60 border-emerald-200/90",
+          btnClass: "bg-emerald-600 hover:bg-emerald-700",
+          price: 250,
+          description: "Signature metallic silver foil wrap with reinforced seal for maximum protection.",
+          highlights: ["Signature foil wrap", "Reinforced protective seal", "Best value pack"],
+          imageUrl: ""
+        }
+      ]
+    };
+  </script>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-xl foil-logo-grad text-white flex items-center justify-center shadow-md shadow-indigo-500/20 group-hover:scale-105 transition">
+          <span class="font-black text-lg tracking-tighter">F</span>
+        </div>
+        <div>
+          <span id="headerBrand" class="font-black text-xl tracking-tight bg-gradient-to-r from-indigo-700 to-violet-600 bg-clip-text text-transparent block leading-none">Foil</span>
+          <span class="text-[11px] font-semibold text-slate-500 hidden sm:block mt-0.5">Silver Foil Erasers</span>
+        </div>
+      </a>
+
+      <!-- Right Actions: Support Call + Cart -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a id="headerCallBtn" href="tel:9661599573" class="inline-flex items-center gap-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+          </svg>
+          <span class="hidden sm:inline">9661599573</span>
+        </a>
+
+        <button onclick="openCart()" class="relative inline-flex items-center gap-2 foil-logo-grad hover:opacity-95 active:scale-[0.98] text-white px-4 py-2.5 rounded-xl font-bold text-sm transition shadow-md shadow-indigo-500/25">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          <span>Cart</span>
+          <span id="headerCartBadge" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-2 py-0.5 rounded-full min-w-[22px] text-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+    <!-- Hero Section -->
+    <section class="foil-hero-bg text-white relative overflow-hidden">
+      <!-- Decorative glowing blobs -->
+      <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-violet-400/20 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-cyan-400/15 blur-3xl pointer-events-none"></div>
+
+      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 grid md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/25 rounded-full px-4 py-1.5 text-xs font-semibold text-white shadow-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Neatly Folded &amp; Sealed in Silver Foil Paper
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+            Eraser — Wrapped in <span class="text-amber-300">Silver Foil</span>
+          </h1>
+
+          <p class="text-indigo-100 text-sm sm:text-base max-w-xl leading-relaxed">
+            Har ek pack ko protective <strong class="text-white">silver foil paper</strong> me neatly fold aur seal kiya jata hai. Neeche se apna pack select karein, quantity badhayein, aur seedha WhatsApp ya online order karein.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a href="#catalog" class="inline-flex items-center justify-center bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-xl text-sm shadow-lg transition active:scale-[0.98]">
+              Shop Packs (₹200 – ₹250)
+            </a>
+            <a id="heroWhatsappBtn" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-3.5 rounded-xl text-sm shadow-lg transition active:scale-[0.98]">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.96-4.4-.15-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.49.24.58.82 2 .89 2.15.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.2.72-.84.91-1.13.19-.29.39-.24.65-.15.26.1 1.68.79 1.97.94.29.15.48.22.55.34.07.12.07.7-.17 1.38z"/>
+              </svg>
+              WhatsApp: 9661599573
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero Visual Showcase Card -->
+        <div class="md:col-span-5">
+          <div class="bg-white/15 backdrop-blur-md rounded-3xl border border-white/25 p-5 shadow-2xl">
+            <div class="rounded-2xl silver-shimmer border border-white/60 p-6 flex items-center justify-center relative overflow-hidden">
+              <span class="absolute top-3 left-3 foil-logo-grad text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
+                Foil Original
+              </span>
+              <span class="absolute top-3 right-3 bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
+                Silver Foil
+              </span>
+              <!-- Inline SVG Silver Foil Eraser Illustration -->
+              <svg viewBox="0 0 260 170" class="w-full max-w-[230px] h-auto drop-shadow-lg" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="foilHeroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f8fafc"/>
+                    <stop offset="30%" stop-color="#cbd5e1"/>
+                    <stop offset="55%" stop-color="#ffffff"/>
+                    <stop offset="80%" stop-color="#94a3b8"/>
+                    <stop offset="100%" stop-color="#e2e8f0"/>
+                  </linearGradient>
+                  <linearGradient id="foilHeroSide" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#64748b"/>
+                    <stop offset="100%" stop-color="#334155"/>
+                  </linearGradient>
+                </defs>
+                <ellipse cx="130" cy="148" rx="95" ry="12" fill="#4f46e5" opacity="0.18"/>
+                <polygon points="38,75 88,52 118,86 68,112" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <polygon points="38,75 68,112 68,130 38,94" fill="#e2e8f0"/>
+                <polygon points="68,112 118,86 218,108 168,136" fill="url(#foilHeroGrad)" stroke="#64748b" stroke-width="1.5"/>
+                <polygon points="88,52 188,74 218,108 118,86" fill="url(#foilHeroGrad)" stroke="#94a3b8" stroke-width="1.2"/>
+                <polygon points="168,136 218,108 218,125 168,152" fill="url(#foilHeroSide)"/>
+                <polygon points="68,112 168,136 168,152 68,130" fill="#94a3b8" stroke="#64748b" stroke-width="1"/>
+                <line x1="118" y1="86" x2="118" y2="140" stroke="#ffffff" stroke-width="1.8" opacity="0.85"/>
+                <line x1="150" y1="68" x2="195" y2="118" stroke="#ffffff" stroke-width="2.2" opacity="0.75"/>
+                <text x="148" y="106" font-family="Inter, sans-serif" font-size="11" font-weight="900" fill="#312e81" transform="rotate(12 148 106)" text-anchor="middle">FOIL ERASER</text>
+              </svg>
+            </div>
+            <div class="mt-4 flex items-center justify-between text-xs text-indigo-100 font-semibold">
+              <span>3 Pack Variants</span>
+              <span class="bg-white/20 text-white px-3 py-1 rounded-full font-bold">₹200 • ₹230 • ₹250</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Variants Catalog -->
+    <section id="catalog" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+        <div>
+          <span class="inline-block text-xs font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full mb-2">Foil Collection</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900">Choose Your Eraser Pack</h2>
+          <p class="text-sm text-slate-600 mt-1">All variants come neatly folded and sealed in protective silver foil paper.</p>
+        </div>
+        <div class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 rounded-xl shadow-xs">
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+          UPI / GPay / PhonePe: 9661599573 &amp; COD
+        </div>
+      </div>
+
+      <!-- Variant Cards Grid -->
+      <div id="variantsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Populated dynamically from CONFIG.variants -->
+      </div>
+    </section>
+
+    <!-- Highlights Strip -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-14">
+      <div class="bg-white rounded-2xl border border-indigo-100 p-6 sm:p-8 shadow-sm grid sm:grid-cols-3 gap-6">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Silver Foil Folded</h3>
+            <p class="text-xs text-slate-600 mt-1">Har eraser unit protective silver paper me neatly fold &amp; seal hota hai.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Easy UPI / Online Pay</h3>
+            <p class="text-xs text-slate-600 mt-1">Direct PhonePe / GPay / Paytm payment on <strong>9661599573</strong> ya Cash on Delivery.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">Direct WhatsApp Order</h3>
+            <p class="text-xs text-slate-600 mt-1">Order ID turant milega aur ek click me WhatsApp summary send karein.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Sticky Bottom Cart Bar -->
+  <div id="mobileCartBar" class="hidden sm:hidden fixed bottom-0 left-0 right-0 z-20 p-3 bg-white/95 backdrop-blur border-t border-indigo-200 shadow-xl">
+    <button onclick="openCart()" class="w-full foil-logo-grad text-white rounded-xl py-3.5 px-4 flex items-center justify-between font-bold text-sm shadow-md">
+      <span id="mobileCartCount" class="bg-white/20 px-2.5 py-0.5 rounded-full text-xs">0 items</span>
+      <span>View Cart • <strong id="mobileCartTotal" class="text-amber-300">₹0</strong></span>
+    </button>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 mt-auto pb-20 sm:pb-0">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl foil-logo-grad text-white flex items-center justify-center font-black text-base shadow">F</div>
+        <div>
+          <p class="font-bold text-white text-sm">© <span id="footerYear">2026</span> <span id="footerBrand">Foil</span></p>
+          <p class="text-xs text-slate-400">Silver Foil Wrapped Erasers</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5 text-xs">
+        <a id="footerCallBtn" href="tel:9661599573" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2 rounded-xl font-semibold transition">
+          Call: 9661599573
+        </a>
+        <a id="footerWhatsappBtn" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-semibold transition">
+          WhatsApp
+        </a>
+        <button onclick="openSellerPinModal()" class="inline-flex items-center gap-1.5 bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 px-3.5 py-2 rounded-xl font-semibold transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          Seller Panel
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =================================================================
+       SLIDE-OVER CART DRAWER / MOBILE BOTTOM SHEET
+       ================================================================= -->
+  <div id="cartOverlay" class="fixed inset-0 z-40 hidden">
+    <div onclick="closeCart()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+    <aside id="cartPanel" class="cart-panel drawer-exit fixed top-0 right-0 bottom-0 w-full sm:w-[420px] bg-white shadow-2xl flex flex-col transition-transform duration-300 ease-out z-50">
+      <div class="px-5 py-4 border-b border-indigo-100 bg-indigo-50/70 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-lg text-slate-900">Your Foil Cart</h3>
+          <p id="cartDrawerSubtitle" class="text-xs font-medium text-indigo-600">0 items selected</p>
+        </div>
+        <button onclick="closeCart()" class="p-2 rounded-xl text-slate-500 hover:bg-white hover:text-slate-900 transition" aria-label="Close cart">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-3.5"></div>
+
+      <div id="cartFooter" class="p-5 border-t border-indigo-100 bg-slate-50 space-y-4">
+        <div class="space-y-1.5 text-sm">
+          <div class="flex justify-between text-slate-600">
+            <span>Total Units</span>
+            <span id="cartTotalUnits" class="font-bold text-slate-900">0</span>
+          </div>
+          <div class="flex justify-between text-lg font-black text-slate-900 pt-2 border-t border-slate-200">
+            <span>Grand Total</span>
+            <span id="cartGrandTotal" class="text-indigo-700">₹0</span>
+          </div>
+        </div>
+        <button onclick="openCheckoutModal()" class="w-full foil-logo-grad hover:opacity-95 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-md shadow-indigo-500/25 transition text-sm">
+          Proceed to Checkout →
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- =================================================================
+       CHECKOUT MODAL
+       ================================================================= -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeCheckoutModal()"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+      <div class="relative bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-indigo-100 overflow-hidden my-8">
+        <div class="px-6 py-4 foil-hero-bg text-white flex items-center justify-between">
+          <div>
+            <h3 class="font-extrabold text-lg">Complete Your Order</h3>
+            <p class="text-xs text-indigo-100">Enter your delivery details below</p>
+          </div>
+          <button onclick="closeCheckoutModal()" class="p-2 rounded-xl text-white/80 hover:bg-white/15 hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <form id="checkoutForm" onsubmit="submitOrder(event)" class="p-6 space-y-4">
+          <!-- Mini Summary -->
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 text-xs space-y-1.5">
+            <div class="flex justify-between font-bold text-indigo-900">
+              <span>Order Summary (<span id="chkItemCount">0</span> units)</span>
+              <span id="chkGrandTotal" class="text-indigo-700 font-black">₹0</span>
+            </div>
+            <div id="chkItemsList" class="text-slate-700 space-y-0.5 pt-1 border-t border-indigo-200/80"></div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+              <input id="custName" type="text" required placeholder="e.g. Rahul Sharma" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp / Phone *</label>
+              <input id="custPhone" type="tel" required maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Complete Delivery Address *</label>
+            <textarea id="custAddress" rows="2" required placeholder="House/Flat No., Street, Landmark" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600"></textarea>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">City *</label>
+              <input id="custCity" type="text" required placeholder="e.g. Lucknow" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Pincode (6 digits) *</label>
+              <input id="custPincode" type="text" required maxlength="6" pattern="[0-9]{6}" placeholder="e.g. 226001" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Delivery / Pack Note (Optional)</label>
+            <input id="custNote" type="text" placeholder="Any special instruction" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600" />
+          </div>
+
+          <!-- Payment Mode -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">Payment Mode *</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="paymentMode" value="Cash on Delivery" checked onchange="toggleUpiBox()" class="peer sr-only" />
+                <div class="border-2 border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-600 peer-checked:text-white rounded-xl p-3 text-center text-xs font-bold transition">
+                  Cash on Delivery (COD)
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="paymentMode" value="UPI Payment (9661599573)" onchange="toggleUpiBox()" class="peer sr-only" />
+                <div class="border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-600 peer-checked:text-white rounded-xl p-3 text-center text-xs font-bold transition">
+                  UPI / Online Payment (9661599573)
+                </div>
+              </label>
+            </div>
+
+            <!-- Colorful UPI Payment Box -->
+            <div id="upiInfoBox" class="hidden mt-3 bg-gradient-to-r from-emerald-50 to-indigo-50 border-2 border-emerald-300 rounded-xl p-4 text-xs space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-emerald-800 font-semibold block">Pay via PhonePe / Google Pay / Paytm / UPI</span>
+                  <span id="displayPayNumber" class="font-black text-slate-900 text-lg tracking-wide">9661599573</span>
+                </div>
+                <button type="button" onclick="copyPaymentNumber()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl font-bold shadow-sm transition shrink-0">
+                  Copy Number
+                </button>
+              </div>
+              <p class="text-slate-600 leading-relaxed">
+                Payment karne ke baad screenshot apne Order ID ke saath WhatsApp (<strong>9661599573</strong>) par send kar dein.
+              </p>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full foil-logo-grad hover:opacity-95 text-white font-bold py-3.5 rounded-xl shadow-md shadow-indigo-500/25 transition text-sm">
+            Place Order Now
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       ORDER CONFIRMATION MODAL
+       ================================================================= -->
+  <div id="confirmationModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+      <div class="relative bg-white w-full max-w-md rounded-2xl shadow-2xl border border-emerald-200 p-6 space-y-5 my-8">
+        <div class="text-center space-y-2">
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center shadow-inner">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <h3 class="text-2xl font-black text-slate-900">Order Confirmed!</h3>
+          <p class="text-xs text-slate-600">Aapka order save ho gaya hai. Fast confirmation ke liye neeche button dabakar WhatsApp par bhej dein.</p>
+        </div>
+
+        <div id="confirmedOrderDetails" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs space-y-2"></div>
+
+        <div class="space-y-2.5">
+          <a id="whatsappOrderLink" href="#" target="_blank" rel="noopener" class="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.2-4.96-4.4-.15-.2-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.26-.29.58-.36.77-.36h.55c.18 0 .42-.07.65.49.24.58.82 2 .89 2.15.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.2.72-.84.91-1.13.19-.29.39-.24.65-.15.26.1 1.68.79 1.97.94.29.15.48.22.55.34.07.12.07.7-.17 1.38z"/>
+            </svg>
+            Send Order on WhatsApp
+          </a>
+          <button onclick="closeConfirmationModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3 rounded-xl text-sm transition">
+            Back to Foil Store
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       SELLER PIN MODAL
+       ================================================================= -->
+  <div id="sellerPinModal" class="fixed inset-0 z-50 hidden">
+    <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs" onclick="closeSellerPinModal()"></div>
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+      <div class="relative bg-white w-full max-w-xs rounded-2xl shadow-2xl border border-indigo-100 p-6 space-y-4">
+        <div class="text-center">
+          <div class="w-11 h-11 rounded-xl foil-logo-grad text-white font-black text-lg mx-auto flex items-center justify-center mb-2">F</div>
+          <h3 class="font-bold text-lg text-slate-900">Seller Panel</h3>
+          <p class="text-xs text-slate-500 mt-1">Enter PIN to manage orders<br/>(Default PIN: <code class="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-mono font-bold">1234</code>)</p>
+        </div>
+        <form onsubmit="verifySellerPin(event)" class="space-y-3">
+          <input id="sellerPinInput" type="password" inputmode="numeric" required placeholder="••••" class="w-full text-center tracking-[0.35em] text-xl font-bold px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600" />
+          <p id="sellerPinError" class="hidden text-xs text-rose-600 text-center font-semibold">Incorrect PIN. Try again.</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeSellerPinModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl text-sm transition">Cancel</button>
+            <button type="submit" class="flex-1 foil-logo-grad text-white font-bold py-2.5 rounded-xl text-sm transition">Unlock</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       SELLER DASHBOARD MODAL
+       ================================================================= -->
+  <div id="sellerDashboardModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs" onclick="closeSellerDashboard()"></div>
+    <div class="relative min-h-screen flex items-start justify-center p-3 sm:p-6">
+      <div class="relative bg-white w-full max-w-5xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-4">
+        <div class="px-5 py-4 foil-hero-bg text-white flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-lg">Foil — Seller Dashboard</h3>
+            <p class="text-xs text-indigo-100">Manage orders saved in browser localStorage</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportOrdersCSV()" class="bg-amber-400 text-slate-950 hover:bg-amber-300 px-3.5 py-2 rounded-xl text-xs font-extrabold transition inline-flex items-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Export CSV
+            </button>
+            <button onclick="closeSellerDashboard()" class="p-2 rounded-xl text-white/80 hover:bg-white/15 hover:text-white transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-5">
+          <!-- Stats -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+              <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Total Orders</span>
+              <div id="statTotalOrders" class="text-2xl font-black text-indigo-950 mt-1">0</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+              <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">Total Revenue</span>
+              <div id="statTotalRevenue" class="text-2xl font-black text-emerald-950 mt-1">₹0</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+              <span class="text-xs font-bold text-amber-700 uppercase tracking-wider">Total Units Sold</span>
+              <div id="statTotalUnits" class="text-2xl font-black text-amber-950 mt-1">0</div>
+            </div>
+          </div>
+
+          <!-- Search & Filter -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="sellerSearchInput" oninput="renderSellerOrders()" type="text" placeholder="Search by Order ID, customer name, or phone..." class="flex-1 px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            <select id="sellerStatusFilter" onchange="renderSellerOrders()" class="px-4 py-2.5 text-sm rounded-xl border border-slate-300 bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+              <option value="ALL">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+
+          <div id="sellerOrdersContainer" class="space-y-3 max-h-[55vh] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =================================================================
+       APPLICATION JAVASCRIPT
+       ================================================================= -->
+  <script>
+    let cardQuantities = {};
+    let cart = [];
+    let orders = [];
+
+    function formatINR(amount) {
+      return "₹" + Number(amount || 0).toLocaleString("en-IN");
+    }
+
+    function getWhatsAppBaseUrl() {
+      return `https://wa.me/${CONFIG.countryCode}${CONFIG.contactNumber}`;
+    }
+
+    function getVariantSvg(variant) {
+      return `
+        <svg viewBox="0 0 220 120" class="w-full max-w-[190px] h-auto drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="fg-${variant.id}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="35%" stop-color="#cbd5e1"/>
+              <stop offset="65%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#94a3b8"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="110" cy="102" rx="74" ry="9" fill="#4f46e5" opacity="0.16"/>
+          <rect x="42" y="34" width="136" height="58" rx="10" fill="url(#fg-${variant.id})" stroke="#64748b" stroke-width="1.5"/>
+          <rect x="42" y="34" width="34" height="58" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+          <line x1="76" y1="34" x2="76" y2="92" stroke="#64748b" stroke-width="1.2"/>
+          <line x1="115" y1="34" x2="145" y2="92" stroke="#ffffff" stroke-width="2.5" opacity="0.8"/>
+          <text x="128" y="61" font-family="Inter, sans-serif" font-size="11" font-weight="900" fill="#312e81" text-anchor="middle">FOIL</text>
+          <text x="128" y="75" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#475569" text-anchor="middle">${formatINR(variant.price)}</text>
+        </svg>
+      `;
+    }
+
+    function showToast(message, type = "dark") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const bg = type === "success" ? "bg-emerald-600" : type === "error" ? "bg-rose-600" : "bg-indigo-700";
+      toast.className = `${bg} text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg transition-all duration-300 opacity-0 translate-y-2`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove("opacity-0", "translate-y-2"));
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    function loadState() {
+      try {
+        const savedCart = JSON.parse(localStorage.getItem(CONFIG.cartStorageKey));
+        if (Array.isArray(savedCart)) cart = savedCart;
+      } catch (e) { cart = []; }
+
+      try {
+        const savedOrders = JSON.parse(localStorage.getItem(CONFIG.storageKey));
+        if (Array.isArray(savedOrders)) orders = savedOrders;
+      } catch (e) { orders = []; }
+
+      CONFIG.variants.forEach(v => { cardQuantities[v.id] = 1; });
+    }
+
+    function saveCart() {
+      localStorage.setItem(CONFIG.cartStorageKey, JSON.stringify(cart));
+    }
+
+    function saveOrders() {
+      localStorage.setItem(CONFIG.storageKey, JSON.stringify(orders));
+    }
+
+    function renderVariants() {
+      const grid = document.getElementById("variantsGrid");
+      grid.innerHTML = CONFIG.variants.map(v => {
+        const qty = cardQuantities[v.id] || 1;
+        const visual = v.imageUrl
+          ? `<img src="${v.imageUrl}" alt="${v.name}" class="w-full h-40 object-cover rounded-xl" />`
+          : `<div class="h-40 rounded-xl silver-shimmer border border-slate-200 flex items-center justify-center p-4">${getVariantSvg(v)}</div>`;
+
+        return `
+          <div class="${v.cardBg} rounded-2xl border p-5 shadow-sm hover:shadow-lg transition flex flex-col">
+            <div class="relative mb-4">
+              ${visual}
+              <span class="absolute top-3 left-3 ${v.badgeClass} text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow-sm">
+                ${v.badge}
+              </span>
+            </div>
+
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-extrabold text-lg text-slate-900">${v.name}</h3>
+                <p class="text-[11px] font-semibold text-indigo-600">Eraser • Silver Foil Wrapped</p>
+              </div>
+              <div class="text-right">
+                <span class="text-2xl font-black text-slate-900">${formatINR(v.price)}</span>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-600 mt-3 leading-relaxed">${v.description}</p>
+
+            <ul class="mt-3 space-y-1.5 mb-5 flex-1">
+              ${v.highlights.map(h => `
+                <li class="flex items-center gap-2 text-xs font-medium text-slate-700">
+                  <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                  </svg>
+                  ${h}
+                </li>
+              `).join("")}
+            </ul>
+
+            <div class="flex items-center gap-3 pt-3 border-t border-slate-200/70">
+              <div class="inline-flex items-center border-2 border-slate-200 rounded-xl bg-white overflow-hidden">
+                <button onclick="changeCardQty('${v.id}', -1)" class="w-9 h-10 flex items-center justify-center text-slate-700 hover:bg-slate-100 font-bold transition" aria-label="Decrease quantity">−</button>
+                <span id="cardQty-${v.id}" class="w-9 text-center text-sm font-extrabold text-slate-900">${qty}</span>
+                <button onclick="changeCardQty('${v.id}', 1)" class="w-9 h-10 flex items-center justify-center text-slate-700 hover:bg-slate-100 font-bold transition" aria-label="Increase quantity">+</button>
+              </div>
+              <button onclick="addToCart('${v.id}')" class="flex-1 ${v.btnClass} active:scale-[0.98] text-white font-bold py-2.5 px-4 rounded-xl text-sm transition shadow-sm">
+                Add • <span id="cardSubtotal-${v.id}">${formatINR(v.price * qty)}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeCardQty(variantId, delta) {
+      const variant = CONFIG.variants.find(v => v.id === variantId);
+      if (!variant) return;
+      const next = Math.max(1, (cardQuantities[variantId] || 1) + delta);
+      cardQuantities[variantId] = next;
+      document.getElementById(`cardQty-${variantId}`).textContent = next;
+      document.getElementById(`cardSubtotal-${variantId}`).textContent = formatINR(variant.price * next);
+    }
+
+    function addToCart(variantId) {
+      const variant = CONFIG.variants.find(v => v.id === variantId);
+      if (!variant) return;
+      const qtyToAdd = cardQuantities[variantId] || 1;
+      const existing = cart.find(item => item.id === variantId);
+      if (existing) existing.qty += qtyToAdd;
+      else cart.push({ id: variant.id, name: variant.name, price: variant.price, qty: qtyToAdd });
+
+      cardQuantities[variantId] = 1;
+      document.getElementById(`cardQty-${variantId}`).textContent = 1;
+      document.getElementById(`cardSubtotal-${variantId}`).textContent = formatINR(variant.price);
+      saveCart();
+      updateCartUI();
+      showToast(`Added ${qtyToAdd}× ${variant.name} to cart`, "success");
+    }
+
+    function changeCartQty(variantId, delta) {
+      const item = cart.find(i => i.id === variantId);
+      if (!item) return;
+      const next = item.qty + delta;
+      if (next < 1) return;
+      item.qty = next;
+      saveCart();
+      updateCartUI();
+    }
+
+    function removeFromCart(variantId) {
+      cart = cart.filter(i => i.id !== variantId);
+      saveCart();
+      updateCartUI();
+      showToast("Item removed from cart");
+    }
+
+    function getCartTotals() {
+      const units = cart.reduce((sum, i) => sum + i.qty, 0);
+      const total = cart.reduce((sum, i) => sum + i.qty * i.price, 0);
+      return { units, total };
+    }
+
+    function updateCartUI() {
+      const { units, total } = getCartTotals();
+      document.getElementById("headerCartBadge").textContent = units;
+      document.getElementById("cartDrawerSubtitle").textContent = `${units} item${units === 1 ? "" : "s"} selected`;
+      document.getElementById("cartTotalUnits").textContent = units;
+      document.getElementById("cartGrandTotal").textContent = formatINR(total);
+
+      const mobileBar = document.getElementById("mobileCartBar");
+      if (units > 0) {
+        mobileBar.classList.remove("hidden");
+        document.getElementById("mobileCartCount").textContent = `${units} item${units === 1 ? "" : "s"}`;
+        document.getElementById("mobileCartTotal").textContent = formatINR(total);
+      } else {
+        mobileBar.classList.add("hidden");
+      }
+
+      const container = document.getElementById("cartItemsContainer");
+      const footer = document.getElementById("cartFooter");
+
+      if (cart.length === 0) {
+        footer.classList.add("hidden");
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center mb-4">
+              <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+              </svg>
+            </div>
+            <h4 class="font-bold text-slate-900">Your cart is empty</h4>
+            <p class="text-xs text-slate-500 mt-1 max-w-[220px]">Choose a ₹200, ₹230, or ₹250 silver foil eraser pack to get started.</p>
+            <button onclick="closeCart()" class="mt-5 foil-logo-grad text-white px-5 py-2.5 rounded-xl text-xs font-bold">Browse Packs</button>
+          </div>
+        `;
+        return;
+      }
+
+      footer.classList.remove("hidden");
+      container.innerHTML = cart.map(item => `
+        <div class="bg-indigo-50/40 border border-indigo-100 rounded-xl p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <h4 class="font-bold text-sm text-slate-900 truncate">${item.name}</h4>
+            <p class="text-[11px] font-medium text-indigo-600">${formatINR(item.price)} per pack • Silver Foil</p>
+            <div class="mt-2.5 flex items-center gap-3">
+              <div class="inline-flex items-center border border-indigo-200 rounded-lg bg-white overflow-hidden">
+                <button onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 flex items-center justify-center text-slate-700 hover:bg-indigo-50 font-bold text-sm">−</button>
+                <span class="w-8 text-center text-xs font-extrabold text-slate-900">${item.qty}</span>
+                <button onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 flex items-center justify-center text-slate-700 hover:bg-indigo-50 font-bold text-sm">+</button>
+              </div>
+              <button onclick="removeFromCart('${item.id}')" class="text-[11px] font-bold text-rose-600 hover:underline">Remove</button>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="font-black text-sm text-slate-900">${formatINR(item.price * item.qty)}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openCart() {
+      const overlay = document.getElementById("cartOverlay");
+      const panel = document.getElementById("cartPanel");
+      overlay.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        panel.classList.remove("drawer-exit");
+        panel.classList.add("drawer-enter");
+      });
+    }
+
+    function closeCart() {
+      const overlay = document.getElementById("cartOverlay");
+      const panel = document.getElementById("cartPanel");
+      panel.classList.remove("drawer-enter");
+      panel.classList.add("drawer-exit");
+      setTimeout(() => overlay.classList.add("hidden"), 280);
+    }
+
+    function openCheckoutModal() {
+      if (cart.length === 0) {
+        showToast("Please add at least 1 item to your cart", "error");
+        return;
+      }
+      closeCart();
+      const { units, total } = getCartTotals();
+      document.getElementById("chkItemCount").textContent = units;
+      document.getElementById("chkGrandTotal").textContent = formatINR(total);
+      document.getElementById("chkItemsList").innerHTML = cart
+        .map(i => `<div class="flex justify-between"><span>${i.qty}× ${i.name} (${formatINR(i.price)})</span><span class="font-bold">${formatINR(i.qty * i.price)}</span></div>`)
+        .join("");
+      document.getElementById("displayPayNumber").textContent = CONFIG.contactNumber;
+      document.getElementById("checkoutModal").classList.remove("hidden");
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById("checkoutModal").classList.add("hidden");
+    }
+
+    function toggleUpiBox() {
+      const mode = document.querySelector('input[name="paymentMode"]:checked')?.value || "";
+      const box = document.getElementById("upiInfoBox");
+      if (mode.includes("UPI")) box.classList.remove("hidden");
+      else box.classList.add("hidden");
+    }
+
+    function copyPaymentNumber() {
+      const num = CONFIG.contactNumber;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(num)
+          .then(() => showToast(`Copied ${num}!`, "success"))
+          .catch(() => fallbackCopy(num));
+      } else {
+        fallbackCopy(num);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      temp.remove();
+      showToast(`Copied ${text}!`, "success");
+    }
+
+    function generateOrderId() {
+      const year = new Date().getFullYear();
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `FOIL-${year}-${rand}`;
+    }
+
+    function submitOrder(event) {
+      event.preventDefault();
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const city = document.getElementById("custCity").value.trim();
+      const pincode = document.getElementById("custPincode").value.trim();
+      const note = document.getElementById("custNote").value.trim();
+      const paymentMode = document.querySelector('input[name="paymentMode"]:checked')?.value || "Cash on Delivery";
+
+      if (!/^[6-9]\d{9}$/.test(phone)) {
+        showToast("Enter a valid 10-digit Indian mobile number", "error");
+        return;
+      }
+      if (!/^\d{6}$/.test(pincode)) {
+        showToast("Enter a valid 6-digit pincode", "error");
+        return;
+      }
+
+      const { units, total } = getCartTotals();
+      const order = {
+        id: generateOrderId(),
+        createdAt: new Date().toISOString(),
+        customer: { name, phone, address, city, pincode, note },
+        paymentMode,
+        items: JSON.parse(JSON.stringify(cart)),
+        totalUnits: units,
+        totalAmount: total,
+        status: "Pending"
+      };
+
+      orders.unshift(order);
+      saveOrders();
+
+      cart = [];
+      saveCart();
+      updateCartUI();
+      closeCheckoutModal();
+      document.getElementById("checkoutForm").reset();
+      toggleUpiBox();
+
+      showOrderConfirmation(order);
+      showToast("Order placed successfully!", "success");
+    }
+
+    function buildWhatsAppOrderUrl(order) {
+      const itemLines = order.items
+        .map(i => `• ${i.qty}× ${i.name} (${formatINR(i.price)}) = ${formatINR(i.qty * i.price)}`)
+        .join("\n");
+
+      const msg = [
+        `*New Order — ${CONFIG.brandName}*`,
+        `Order ID: *${order.id}*`,
+        `Product: ${CONFIG.productName}`,
+        ``,
+        `*Items:*`,
+        itemLines,
+        ``,
+        `*Total Units:* ${order.totalUnits}`,
+        `*Grand Total:* ${formatINR(order.totalAmount)}`,
+        `*Payment Mode:* ${order.paymentMode}`,
+        ``,
+        `*Customer Details:*`,
+        `Name: ${order.customer.name}`,
+        `Phone: ${order.customer.phone}`,
+        `Address: ${order.customer.address}, ${order.customer.city} - ${order.customer.pincode}`,
+        order.customer.note ? `Note: ${order.customer.note}` : null
+      ].filter(Boolean).join("\n");
+
+      return `${getWhatsAppBaseUrl()}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function showOrderConfirmation(order) {
+      document.getElementById("confirmedOrderDetails").innerHTML = `
+        <div class="flex justify-between font-bold text-slate-900 border-b border-slate-200 pb-2">
+          <span>Order ID</span>
+          <span class="font-mono text-indigo-700">${order.id}</span>
+        </div>
+        <div class="space-y-1 py-1">
+          ${order.items.map(i => `<div class="flex justify-between"><span>${i.qty}× ${i.name}</span><span class="font-bold">${formatINR(i.qty * i.price)}</span></div>`).join("")}
+        </div>
+        <div class="flex justify-between font-bold text-slate-900 border-t border-slate-200 pt-2">
+          <span>Total (${order.paymentMode})</span>
+          <span class="text-emerald-700">${formatINR(order.totalAmount)}</span>
+        </div>
+        <div class="text-slate-600 pt-2 border-t border-slate-200">
+          <strong>${order.customer.name}</strong> (${order.customer.phone})<br/>
+          ${order.customer.address}, ${order.customer.city} - ${order.customer.pincode}
+        </div>
+      `;
+      document.getElementById("whatsappOrderLink").href = buildWhatsAppOrderUrl(order);
+      document.getElementById("confirmationModal").classList.remove("hidden");
+    }
+
+    function closeConfirmationModal() {
+      document.getElementById("confirmationModal").classList.add("hidden");
+    }
+
+    // Seller Panel
+    function openSellerPinModal() {
+      document.getElementById("sellerPinInput").value = "";
+      document.getElementById("sellerPinError").classList.add("hidden");
+      document.getElementById("sellerPinModal").classList.remove("hidden");
+    }
+
+    function closeSellerPinModal() {
+      document.getElementById("sellerPinModal").classList.add("hidden");
+    }
+
+    function verifySellerPin(event) {
+      event.preventDefault();
+      const entered = document.getElementById("sellerPinInput").value.trim();
+      if (entered === String(CONFIG.sellerPin)) {
+        closeSellerPinModal();
+        renderSellerOrders();
+        document.getElementById("sellerDashboardModal").classList.remove("hidden");
+      } else {
+        document.getElementById("sellerPinError").classList.remove("hidden");
+      }
+    }
+
+    function closeSellerDashboard() {
+      document.getElementById("sellerDashboardModal").classList.add("hidden");
+    }
+
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case "Confirmed": return "bg-indigo-100 text-indigo-700";
+        case "Delivered": return "bg-emerald-100 text-emerald-700";
+        case "Cancelled": return "bg-rose-100 text-rose-700";
+        default: return "bg-amber-100 text-amber-800";
+      }
+    }
+
+    function renderSellerOrders() {
+      const activeOrders = orders.filter(o => o.status !== "Cancelled");
+      document.getElementById("statTotalOrders").textContent = orders.length;
+      document.getElementById("statTotalRevenue").textContent = formatINR(activeOrders.reduce((s, o) => s + o.totalAmount, 0));
+      document.getElementById("statTotalUnits").textContent = activeOrders.reduce((s, o) => s + o.totalUnits, 0);
+
+      const query = (document.getElementById("sellerSearchInput").value || "").toLowerCase().trim();
+      const statusFilter = document.getElementById("sellerStatusFilter").value;
+
+      const filtered = orders.filter(o => {
+        const matchesStatus = statusFilter === "ALL" || o.status === statusFilter;
+        const matchesQuery = !query ||
+          o.id.toLowerCase().includes(query) ||
+          o.customer.name.toLowerCase().includes(query) ||
+          o.customer.phone.includes(query);
+        return matchesStatus && matchesQuery;
+      });
+
+      const container = document.getElementById("sellerOrdersContainer");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-sm text-slate-500 border border-dashed border-slate-300 rounded-xl">No matching orders found.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(o => {
+        const dateStr = new Date(o.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+        return `
+          <div class="border border-slate-200 rounded-xl p-4 bg-white shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-sm text-indigo-700">${o.id}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${getStatusBadgeClass(o.status)}">${o.status}</span>
+                <span class="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${o.paymentMode}</span>
+              </div>
+              <span class="text-xs text-slate-500">${dateStr}</span>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <p class="font-bold text-slate-900">${o.customer.name} • ${o.customer.phone}</p>
+                <p class="text-slate-600 mt-0.5">${o.customer.address}, ${o.customer.city} - ${o.customer.pincode}</p>
+                ${o.customer.note ? `<p class="text-slate-500 italic mt-0.5">Note: ${o.customer.note}</p>` : ""}
+              </div>
+              <div class="bg-slate-50 rounded-lg p-2.5 space-y-1">
+                ${o.items.map(i => `<div class="flex justify-between"><span>${i.qty}× ${i.name}</span><span class="font-bold">${formatINR(i.qty * i.price)}</span></div>`).join("")}
+                <div class="flex justify-between font-black text-slate-900 border-t border-slate-200 pt-1">
+                  <span>Total (${o.totalUnits} units)</span>
+                  <span class="text-indigo-700">${formatINR(o.totalAmount)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <div class="flex items-center gap-2">
+                <label class="text-[11px] font-bold text-slate-500">Status:</label>
+                <select onchange="updateOrderStatus('${o.id}', this.value)" class="text-xs font-bold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+                  <option value="Pending" ${o.status === "Pending" ? "selected" : ""}>Pending</option>
+                  <option value="Confirmed" ${o.status === "Confirmed" ? "selected" : ""}>Confirmed</option>
+                  <option value="Delivered" ${o.status === "Delivered" ? "selected" : ""}>Delivered</option>
+                  <option value="Cancelled" ${o.status === "Cancelled" ? "selected" : ""}>Cancelled</option>
+                </select>
+              </div>
+              <button onclick="deleteOrder('${o.id}')" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg transition">
+                Delete Order
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = newStatus;
+      saveOrders();
+      renderSellerOrders();
+      showToast(`Order ${orderId} → ${newStatus}`, "success");
+    }
+
+    function deleteOrder(orderId) {
+      if (!confirm(`Delete order ${orderId}?`)) return;
+      orders = orders.filter(o => o.id !== orderId);
+      saveOrders();
+      renderSellerOrders();
+      showToast(`Order ${orderId} deleted`);
+    }
+
+    function exportOrdersCSV() {
+      if (orders.length === 0) {
+        showToast("No orders to export", "error");
+        return;
+      }
+      const headers = ["Order ID", "Date", "Status", "Payment Mode", "Customer Name", "Phone", "Address", "City", "Pincode", "Items", "Total Units", "Total Amount (INR)", "Note"];
+      const rows = orders.map(o => [
+        o.id,
+        new Date(o.createdAt).toLocaleString("en-IN"),
+        o.status,
+        o.paymentMode,
+        o.customer.name,
+        o.customer.phone,
+        o.customer.address,
+        o.customer.city,
+        o.customer.pincode,
+        o.items.map(i => `${i.qty}x ${i.name}`).join(" | "),
+        o.totalUnits,
+        o.totalAmount,
+        o.customer.note || ""
+      ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(","));
+
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `foil-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast("Orders exported to CSV!", "success");
+    }
+
+    // Initialize
+    function init() {
+      document.getElementById("headerBrand").textContent = CONFIG.brandName;
+      document.getElementById("footerBrand").textContent = CONFIG.brandName;
+      document.getElementById("footerYear").textContent = new Date().getFullYear();
+
+      const waUrl = `${getWhatsAppBaseUrl()}?text=${encodeURIComponent("Hello! I want to order Eraser (Silver Foil Wrapped) from Foil.")}`;
+      document.getElementById("heroWhatsappBtn").href = waUrl;
+      document.getElementById("footerWhatsappBtn").href = waUrl;
+      document.getElementById("headerCallBtn").href = `tel:${CONFIG.contactNumber}`;
+      document.getElementById("footerCallBtn").href = `tel:${CONFIG.contactNumber}`;
+
+      loadState();
+      renderVariants();
+      updateCartUI();
+    }
+
+    init();
+  </script>
+</body>
+</html>
